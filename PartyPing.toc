@@ -1,0 +1,14 @@
+## Interface: 16001
+## Title: PartyPing
+## Notes: Plays a sound when your party changes: someone joins or leaves, the leader changes, a member goes offline or comes back, or the loot method changes. /pping
+## Author: Vichaoss
+## Version: @project-version@
+## SavedVariables: PartyPingDB
+## IconTexture: Interface\Icons\Spell_Holy_PrayerOfHealing
+
+Core.lua
+Sounds.lua
+Roster.lua
+Watcher.lua
+Options.lua
+Commands.lua

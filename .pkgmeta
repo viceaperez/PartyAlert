@@ -1,0 +1,11 @@
+package-as: PartyPing
+
+manual-changelog:
+  filename: CHANGELOG.md
+  markup-type: markdown
+
+ignore:
+  - tests
+  - .github
+  - .gitattributes
+  - .gitignore

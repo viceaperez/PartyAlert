@@ -1,0 +1,40 @@
+# PartyPing
+
+A small World of Warcraft addon for WoW Forever: it plays a sound whenever your party changes, so you
+notice without watching the party frames.
+
+| Change | Default sound |
+| --- | --- |
+| Someone joins (or you join a party) | Party invite |
+| Someone leaves (or your party ends) | Invite declined |
+| A member goes offline | Raid warning |
+| A member comes back online | Map ping |
+| The party leader changes | Tutorial popup |
+| Loot method or threshold changes | Rewards |
+
+Each change can be turned off or given another built-in sound in the settings window. Raids stay silent.
+Changes that arrive together are read once on the next frame, so a single change plays once, and
+nothing plays after a login, reload or loading screen.
+
+## Commands
+- `/pping` (or `/partyping`): open or close the settings window (also under Options > AddOns)
+- `/pping test`: play every enabled sound, one after another
+- `/pping debug`: print each detected change to chat
+
+## Development
+Headless tests (lint + WoW API stubs, run with fengari):
+
+```
+cd tests
+npm install
+npm test
+```
+
+## Releasing
+Releases are built by [BigWigsMods/packager](https://github.com/BigWigsMods/packager): add the notes to
+`CHANGELOG.md`, then push a tag `vX.Y.Z` (or `vX.Y.Z-betaN`). The workflow runs the tests, fills the
+`.toc` version and uploads the zip to GitHub Releases (and to CurseForge once the `.toc` has an
+`X-Curse-Project-ID` and the repo has a `CF_API_TOKEN` secret).
+
+## License
+MIT
