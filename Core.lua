@@ -3,6 +3,7 @@
 local ADDON, ns = ...
 
 ns.ADDON = ADDON
+ns.ICON = "Interface\\Icons\\Spell_Holy_PrayerOfHealing" -- same as the .toc IconTexture
 
 -- Party changes, in the order their sounds play when several happen at once.
 ns.EVENTS = { "leave", "join", "offline", "online", "leader", "loot" }
@@ -19,6 +20,8 @@ ns.LABELS = {
 ns.defaults = {
 	master = true, -- play on the Master channel, heard even with sound effects off
 	debug = false, -- print each detected change to chat
+	muted = false, -- silence every party sound at once (minimap right-click)
+	minimap = { hide = false, angle = 200 },
 	on = { join = true, leave = true, offline = true, online = true, leader = true, loot = true },
 	sound = {
 		join = "IG_PLAYER_INVITE",
@@ -47,6 +50,13 @@ ns.Merge = Merge
 -- Modules register setup that needs ns.db; it runs once the saved variables load.
 local inits = {}
 function ns.OnInit(f) inits[#inits + 1] = f end
+
+-- Modules that show settings register a refresh; whoever changes a setting calls ns.Changed().
+local listeners = {}
+function ns.OnChange(f) listeners[#listeners + 1] = f end
+function ns.Changed()
+	for _, f in ipairs(listeners) do f() end
+end
 
 function ns.Print(msg)
 	print("|cff66ccffPartyPing|r: " .. msg)

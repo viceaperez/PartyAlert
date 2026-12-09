@@ -28,6 +28,11 @@ function Obj:CreateFontString() return New() end
 function Obj:CreateTexture() return New() end
 function Obj:GetParent() return self.parent end
 function Obj:SetOwner(o) self.owner = o end
+function Obj:SetDesaturated(v) self.desat = v and true or false end
+function Obj:SetPoint(...) self.point = { ... } end
+function Obj:GetWidth() return 140 end
+function Obj:GetCenter() return 100, 100 end
+function Obj:GetEffectiveScale() return 1 end
 function Obj:SetEnabled(v) self.enabled = v and true or false end
 function Obj:IsEnabled() return self.enabled ~= false end
 function Obj:Click(button) if self:IsEnabled() and self.scripts.OnClick then self.scripts.OnClick(self, button or "LeftButton") end end
@@ -38,7 +43,9 @@ function New(name)
 	return o
 end
 function CreateFrame(_, name, parent) local o = New(name); o.parent = parent; return o end
-UIParent = New("UIParent"); GameTooltip = New("GameTooltip")
+UIParent = New("UIParent"); GameTooltip = New("GameTooltip"); Minimap = New("Minimap")
+CURSOR = { 0, 0 }
+function GetCursorPosition() return CURSOR[1], CURSOR[2] end
 UISpecialFrames = {}
 SlashCmdList = {}
 local registered
@@ -281,6 +288,69 @@ played = {}; SlashCmdList.PARTYPING("test"); flushTimers()
 check("/pping test plays 6 enabled sounds", #played, 6)
 SlashCmdList.PARTYPING("debug")
 check("/pping debug toggles", PartyPingDB.debug, true)
+
+-- minimap button
+local MB = PartyPingMinimapButton
+fire("PLAYER_LOGIN")
+check("minimap button shown by default", MB:IsShown(), true)
+check("minimap button placed on the edge", MB.point and MB.point[1], "CENTER")
+local lines = {}
+function PartyPingTooltip:AddLine(s) lines[#lines + 1] = s end
+function PartyPingTooltip:GetOwner() return rawget(self, "owner") end
+
+PartyPingSettings:Hide()
+MB:Click("LeftButton")
+check("left-click opens settings", PartyPingSettings:IsShown(), true)
+MB:Click("LeftButton")
+check("left-click again closes settings", PartyPingSettings:IsShown(), false)
+
+PartyPingSettings:Show()
+MB.scripts.OnEnter(MB)
+check("minimap hint in own tooltip", rawget(PartyPingTooltip, "owner"), MB)
+check("hint says sounds on", lines[2], "Party sounds: on")
+lines = {}
+MB:Click("RightButton")
+check("right-click mutes", PartyPingDB.muted, true)
+check("icon greyed while muted", rawget(ns.Minimap.icon, "desat"), true)
+check("hint redrawn: muted", lines[2], "Party sounds: muted")
+check("window mute box follows", ns.Options.mute:GetChecked(), true)
+check("GameTooltip still untouched", rawget(GameTooltip, "owner"), nil)
+MB.scripts.OnLeave(MB)
+
+-- muted: changes are detected but play nothing
+PartyPingDB.debug = true; printed = {}
+G.kind = "party"; G.party[#G.party + 1] = P("M")
+check("muted: join plays nothing", step("GROUP_ROSTER_UPDATE"), "")
+check("muted: debug still names it", printed[#printed] and printed[#printed]:find("join (muted)", 1, true) ~= nil, true)
+PartyPingDB.debug = false
+check("test-all still plays while muted", (function() played = {}; ns.Sounds.TestAll(); flushTimers(); return #played end)(), 6)
+
+SlashCmdList.PARTYPING("mute")
+check("/pping mute unmutes", PartyPingDB.muted, false)
+check("icon back in colour", rawget(ns.Minimap.icon, "desat"), false)
+table.remove(G.party)
+check("unmuted: leave plays", step("GROUP_ROSTER_UPDATE"), "882")
+
+ns.Options.minimap:SetChecked(false); ns.Options.minimap:Click()
+check("window box hides minimap button", MB:IsShown(), false)
+SlashCmdList.PARTYPING("minimap")
+check("/pping minimap shows it again", MB:IsShown(), true)
+check("window box follows /pping minimap", ns.Options.minimap:GetChecked(), true)
+
+-- drag: cursor straight above the minimap centre -> 90 degrees
+CURSOR = { 100, 150 }
+MB.scripts.OnDragStart(MB)
+MB.scripts.OnUpdate(MB, 0.02)
+MB.scripts.OnDragStop(MB)
+check("drag saves the angle", math.floor(PartyPingDB.minimap.angle + 0.5), 90)
+check("drag stops updating", MB.scripts.OnUpdate, nil)
+
+PartyPingDB.muted = true; PartyPingDB.minimap.hide = true
+ns.Options.reset:Click()
+check("reset unmutes", PartyPingDB.muted, false)
+check("reset shows the minimap button", MB:IsShown(), true)
+check("reset keeps the button's place", math.floor(PartyPingDB.minimap.angle + 0.5), 90)
+PartyPingSettings:Hide()
 
 io.write(failures == 0 and "ALL PASS\n" or (failures .. " FAILED\n"))
 if failures > 0 then error(failures .. " test(s) failed") end

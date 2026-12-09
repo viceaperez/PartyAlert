@@ -18,8 +18,9 @@ local function Flush()
 	local played = {}
 	for _, ev in ipairs(ns.EVENTS) do
 		if changes[ev] then
-			if ns.db.on[ev] and ns.Sounds.Play(ns.db.sound[ev]) then played[#played + 1] = ev end
-			if ns.db.debug then ns.Print(ev .. (ns.db.on[ev] and "" or " (muted)")) end
+			local on = ns.db.on[ev] and not ns.db.muted
+			if on and ns.Sounds.Play(ns.db.sound[ev]) then played[#played + 1] = ev end
+			if ns.db.debug then ns.Print(ev .. (on and "" or " (muted)")) end
 		end
 	end
 	return played

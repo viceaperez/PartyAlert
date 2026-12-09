@@ -1,6 +1,6 @@
 -- Options: the settings window and an entry under Options > AddOns that opens it.
 --   one row per party change: on/off, sound drop-down (ns.Picker), speaker button to hear it
---   general: Master channel, debug messages
+--   general: mute all, Master channel, minimap button, debug messages
 --   buttons: Test all, Reset to defaults
 
 local _, ns = ...
@@ -13,7 +13,7 @@ local SPEAKER = "Interface\\Common\\VoiceChat-Speaker"
 local ARROW = "Interface\\Buttons\\UI-ScrollBar-ScrollDownButton-Up"
 
 local win = CreateFrame("Frame", "PartyPingSettings", UIParent, "BasicFrameTemplateWithInset")
-win:SetSize(500, 196 + ROW * #ns.EVENTS)
+win:SetSize(500, 256 + ROW * #ns.EVENTS)
 win:SetPoint("CENTER")
 win:SetFrameStrata("DIALOG")
 win:SetClampedToScreen(true)
@@ -55,7 +55,7 @@ local function Check(y, label, get, set)
 	text:SetText(label)
 	cb:SetScript("OnClick", function(self)
 		set(self:GetChecked() and true or false)
-		Refresh()
+		ns.Changed()
 	end)
 	refreshers[#refreshers + 1] = function() cb:SetChecked(get()) end
 	return cb
@@ -83,7 +83,7 @@ local function SoundButton(y, ev)
 	b:SetScript("OnClick", function(self)
 		ns.Picker.Open(self, ns.db.sound[ev], function(key)
 			ns.db.sound[ev] = key
-			Refresh()
+			ns.Changed()
 		end)
 	end)
 	refreshers[#refreshers + 1] = function()
@@ -106,8 +106,10 @@ local function ResetToDefaults()
 	for k, v in pairs(ns.defaults.sound) do ns.db.sound[k] = v end
 	ns.db.master = ns.defaults.master
 	ns.db.debug = ns.defaults.debug
+	ns.db.muted = ns.defaults.muted
+	ns.db.minimap.hide = ns.defaults.minimap.hide -- the button keeps its place
 	ns.Picker.Close()
-	Refresh()
+	ns.Changed()
 end
 Options.ResetToDefaults = ResetToDefaults
 
@@ -131,10 +133,17 @@ local function Build()
 	y = y - 10
 	Text(y, "GameFontNormal", "General")
 	y = y - 18
+	Options.mute = Check(y, "Mute all party sounds",
+		function() return ns.db.muted end, function(v) ns.db.muted = v end)
+	ns.Tooltip.Attach(Options.mute, "Silences every change at once and keeps your choices above. Right-click the minimap button does the same.")
+	y = y - ROW
 	Options.master = Check(y, "Play even with sound effects off (Master channel)",
 		function() return ns.db.master end, function(v) ns.db.master = v end)
 	ns.Tooltip.Attach(Options.master, "On: sounds use the Master channel, so they play even when Sound Effects are muted.\n"
 		.. "Off: they follow your Sound Effects volume.")
+	y = y - ROW
+	Options.minimap = Check(y, "Show minimap button",
+		function() return not ns.db.minimap.hide end, function(v) ns.db.minimap.hide = not v end)
 	y = y - ROW
 	Options.debug = Check(y, "Print each detected change in chat",
 		function() return ns.db.debug end, function(v) ns.db.debug = v end)
@@ -164,6 +173,7 @@ local function RegisterBlizzardOptions()
 end
 
 win:SetScript("OnShow", Refresh)
+ns.OnChange(Refresh)
 win:SetScript("OnHide", function() ns.Picker.Close() end)
 
 function Options.Toggle()

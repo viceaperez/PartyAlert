@@ -6,6 +6,10 @@
 - "Test all sounds" and "Reset to defaults" buttons; the debug messages switch is in the window too.
 - A sound drop-down is greyed out while its change is turned off.
 - Starting a test again stops the one still playing.
+- Minimap button: left-click opens the settings, right-click mutes or unmutes every party sound
+  (the icon turns grey while muted), drag to move it. Hide it in the settings or with `/pping minimap`.
+- "Mute all party sounds" switch in the settings and `/pping mute`. Muting keeps your choices, and
+  "Test all sounds" still plays.
 - Hover hints use PartyPing's own tooltip instead of the game tooltip, which addon code must not take
   over (it could leave the next unit tooltip blank in instances).
 

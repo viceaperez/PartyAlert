@@ -13,4 +13,5 @@ Watcher.lua
 Tooltip.lua
 Picker.lua
 Options.lua
+Minimap.lua
 Commands.lua

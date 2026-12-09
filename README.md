@@ -14,14 +14,20 @@ notice without watching the party frames.
 
 The settings window (`/pping`, or Options > AddOns) has one row per change: an on/off box, a sound
 drop-down and a speaker button to hear it. In the drop-down, click a name to choose that sound or its
-speaker to only listen. Below: the Master channel switch (heard even with sound effects muted), debug
-messages, **Test all sounds** and **Reset to defaults**. Raids stay silent.
-Changes that arrive together are read once on the next frame, so a single change plays once, and
-nothing plays after a login, reload or loading screen.
+speaker to only listen. Below: mute all, the Master channel switch (heard even with sound effects
+muted), the minimap button, debug messages, **Test all sounds** and **Reset to defaults**. Raids stay
+silent. Changes that arrive together are read once on the next frame, so a single change plays once,
+and nothing plays after a login, reload or loading screen.
+
+## Minimap button
+Left-click: settings. Right-click: mute or unmute every party sound (the icon turns grey while muted).
+Drag: move it around the minimap.
 
 ## Commands
 - `/pping` (or `/partyping`): open or close the settings window (also under Options > AddOns)
 - `/pping test`: play every enabled sound, one after another
+- `/pping mute`: mute or unmute every party sound
+- `/pping minimap`: show or hide the minimap button
 - `/pping debug`: print each detected change to chat
 
 ## Development
