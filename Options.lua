@@ -47,15 +47,6 @@ local function Text(y, font, s, x)
 	return fs
 end
 
-local function Tooltip(frame, text)
-	frame:SetScript("OnEnter", function(self)
-		GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-		GameTooltip:SetText(text, nil, nil, nil, nil, true)
-		GameTooltip:Show()
-	end)
-	frame:SetScript("OnLeave", function() GameTooltip:Hide() end)
-end
-
 local function Check(y, label, get, set)
 	local cb = CreateFrame("CheckButton", nil, win, "UICheckButtonTemplate")
 	cb:SetPoint("TOPLEFT", 12, y)
@@ -76,7 +67,7 @@ local function Speaker(parent, key)
 	b:SetNormalTexture(SPEAKER)
 	b:SetHighlightTexture(SPEAKER, "ADD")
 	b:SetScript("OnClick", function() ns.Sounds.Play(key()) end)
-	Tooltip(b, "Play this sound")
+	ns.Tooltip.Attach(b, "Play this sound")
 	return b
 end
 
@@ -142,7 +133,7 @@ local function Build()
 	y = y - 18
 	Options.master = Check(y, "Play even with sound effects off (Master channel)",
 		function() return ns.db.master end, function(v) ns.db.master = v end)
-	Tooltip(Options.master, "On: sounds use the Master channel, so they play even when Sound Effects are muted.\n"
+	ns.Tooltip.Attach(Options.master, "On: sounds use the Master channel, so they play even when Sound Effects are muted.\n"
 		.. "Off: they follow your Sound Effects volume.")
 	y = y - ROW
 	Options.debug = Check(y, "Print each detected change in chat",
@@ -150,7 +141,7 @@ local function Build()
 
 	Options.test = Button("Test all sounds", 140, function() ns.Sounds.TestAll() end)
 	Options.test:SetPoint("BOTTOMLEFT", 14, 14)
-	Tooltip(Options.test, "Plays every enabled change's sound, one after another, and names each in chat.")
+	ns.Tooltip.Attach(Options.test, "Plays every enabled change's sound, one after another, and names each in chat.")
 	Options.reset = Button("Reset to defaults", 140, ResetToDefaults)
 	Options.reset:SetPoint("BOTTOMRIGHT", -14, 14)
 end

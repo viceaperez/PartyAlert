@@ -27,6 +27,7 @@ function Obj:GetChecked() return self.checked end
 function Obj:CreateFontString() return New() end
 function Obj:CreateTexture() return New() end
 function Obj:GetParent() return self.parent end
+function Obj:SetOwner(o) self.owner = o end
 function Obj:SetEnabled(v) self.enabled = v and true or false end
 function Obj:IsEnabled() return self.enabled ~= false end
 function Obj:Click(button) if self:IsEnabled() and self.scripts.OnClick then self.scripts.OnClick(self, button or "LeftButton") end end
@@ -253,6 +254,13 @@ ns.Options.master:SetChecked(false); ns.Options.master:Click()
 check("master checkbox", PartyPingDB.master, false)
 ns.Options.debug:SetChecked(true); ns.Options.debug:Click()
 check("debug checkbox", PartyPingDB.debug, true)
+
+-- hover hints use our own tooltip, never GameTooltip (taint)
+ns.Options.master.scripts.OnEnter(ns.Options.master)
+check("hint shown in PartyPingTooltip", rawget(PartyPingTooltip, "owner"), ns.Options.master)
+check("GameTooltip untouched", rawget(GameTooltip, "owner"), nil)
+ns.Options.master.scripts.OnLeave(ns.Options.master)
+check("hint hidden on leave", PartyPingTooltip:IsShown(), false)
 
 -- Test all: only enabled sounds; a second click cancels the rest of the first run
 PartyPingDB.on.loot = false

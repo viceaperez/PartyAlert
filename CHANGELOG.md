@@ -6,6 +6,8 @@
 - "Test all sounds" and "Reset to defaults" buttons; the debug messages switch is in the window too.
 - A sound drop-down is greyed out while its change is turned off.
 - Starting a test again stops the one still playing.
+- Hover hints use PartyPing's own tooltip instead of the game tooltip, which addon code must not take
+  over (it could leave the next unit tooltip blank in instances).
 
 ## v0.1.0
 - Plays a sound when your party changes: someone joins or leaves (you joining or the party ending
