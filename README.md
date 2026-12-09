@@ -12,7 +12,10 @@ notice without watching the party frames.
 | The party leader changes | Tutorial popup |
 | Loot method or threshold changes | Rewards |
 
-Each change can be turned off or given another built-in sound in the settings window. Raids stay silent.
+The settings window (`/pping`, or Options > AddOns) has one row per change: an on/off box, a sound
+drop-down and a speaker button to hear it. In the drop-down, click a name to choose that sound or its
+speaker to only listen. Below: the Master channel switch (heard even with sound effects muted), debug
+messages, **Test all sounds** and **Reset to defaults**. Raids stay silent.
 Changes that arrive together are read once on the next frame, so a single change plays once, and
 nothing plays after a login, reload or loading screen.
 

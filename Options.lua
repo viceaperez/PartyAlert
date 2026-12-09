@@ -1,5 +1,7 @@
--- Options: the settings window (one row per party change: on/off + sound),
--- and an entry under Options > AddOns that opens it.
+-- Options: the settings window and an entry under Options > AddOns that opens it.
+--   one row per party change: on/off, sound drop-down (ns.Picker), speaker button to hear it
+--   general: Master channel, debug messages
+--   buttons: Test all, Reset to defaults
 
 local _, ns = ...
 
@@ -7,8 +9,11 @@ local Options = {}
 ns.Options = Options
 
 local ROW = 30
+local SPEAKER = "Interface\\Common\\VoiceChat-Speaker"
+local ARROW = "Interface\\Buttons\\UI-ScrollBar-ScrollDownButton-Up"
+
 local win = CreateFrame("Frame", "PartyPingSettings", UIParent, "BasicFrameTemplateWithInset")
-win:SetSize(430, 92 + ROW * #ns.EVENTS)
+win:SetSize(500, 196 + ROW * #ns.EVENTS)
 win:SetPoint("CENTER")
 win:SetFrameStrata("DIALOG")
 win:SetClampedToScreen(true)
@@ -30,8 +35,25 @@ end
 local refreshers = {}
 
 local function Refresh()
-	if not ns.db then return end
+	if not ns.db or not win:IsShown() then return end
 	for i = 1, #refreshers do refreshers[i]() end
+end
+Options.Refresh = Refresh
+
+local function Text(y, font, s, x)
+	local fs = win:CreateFontString(nil, "OVERLAY", font)
+	fs:SetPoint("TOPLEFT", x or 16, y)
+	fs:SetText(s)
+	return fs
+end
+
+local function Tooltip(frame, text)
+	frame:SetScript("OnEnter", function(self)
+		GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+		GameTooltip:SetText(text, nil, nil, nil, nil, true)
+		GameTooltip:Show()
+	end)
+	frame:SetScript("OnLeave", function() GameTooltip:Hide() end)
 end
 
 local function Check(y, label, get, set)
@@ -40,44 +62,97 @@ local function Check(y, label, get, set)
 	local text = cb.Text or cb:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
 	if not cb.Text then text:SetPoint("LEFT", cb, "RIGHT", 2, 0) end
 	text:SetText(label)
-	cb:SetScript("OnClick", function(self) set(self:GetChecked() and true or false) end)
+	cb:SetScript("OnClick", function(self)
+		set(self:GetChecked() and true or false)
+		Refresh()
+	end)
 	refreshers[#refreshers + 1] = function() cb:SetChecked(get()) end
 	return cb
 end
 
--- Button showing an event's sound: left-click next, right-click previous; plays the new sound.
-local function SoundButton(y, ev)
-	local b = CreateFrame("Button", nil, win, "UIPanelButtonTemplate")
-	b:SetSize(130, 22)
-	b:SetPoint("TOPRIGHT", -14, y - 3)
-	b:RegisterForClicks("LeftButtonUp", "RightButtonUp")
-	b:SetScript("OnClick", function(_, button)
-		ns.db.sound[ev] = ns.Sounds.Cycle(ns.db.sound[ev], button == "RightButton" and -1 or 1)
-		ns.Sounds.Play(ns.db.sound[ev])
-		Refresh()
-	end)
-	refreshers[#refreshers + 1] = function() b:SetText(ns.Sounds.Label(ns.db.sound[ev])) end
+local function Speaker(parent, key)
+	local b = CreateFrame("Button", nil, parent)
+	b:SetSize(20, 20)
+	b:SetNormalTexture(SPEAKER)
+	b:SetHighlightTexture(SPEAKER, "ADD")
+	b:SetScript("OnClick", function() ns.Sounds.Play(key()) end)
+	Tooltip(b, "Play this sound")
 	return b
 end
-Options.SoundButton = SoundButton
+
+-- Sound drop-down for one change: shows the chosen sound, opens ns.Picker.
+local function SoundButton(y, ev)
+	local b = CreateFrame("Button", nil, win, "UIPanelButtonTemplate")
+	b:SetSize(160, 22)
+	b:SetPoint("TOPRIGHT", -40, y - 3)
+	local arrow = b:CreateTexture(nil, "OVERLAY")
+	arrow:SetTexture(ARROW)
+	arrow:SetSize(18, 18)
+	arrow:SetPoint("RIGHT", -3, 0)
+	b:SetScript("OnClick", function(self)
+		ns.Picker.Open(self, ns.db.sound[ev], function(key)
+			ns.db.sound[ev] = key
+			Refresh()
+		end)
+	end)
+	refreshers[#refreshers + 1] = function()
+		b:SetText(ns.Sounds.Label(ns.db.sound[ev]))
+		b:SetEnabled(ns.db.on[ev])
+	end
+	return b
+end
+
+local function Button(label, width, onClick)
+	local b = CreateFrame("Button", nil, win, "UIPanelButtonTemplate")
+	b:SetSize(width, 24)
+	b:SetText(label)
+	b:SetScript("OnClick", onClick)
+	return b
+end
+
+local function ResetToDefaults()
+	for k, v in pairs(ns.defaults.on) do ns.db.on[k] = v end
+	for k, v in pairs(ns.defaults.sound) do ns.db.sound[k] = v end
+	ns.db.master = ns.defaults.master
+	ns.db.debug = ns.defaults.debug
+	ns.Picker.Close()
+	Refresh()
+end
+Options.ResetToDefaults = ResetToDefaults
 
 local function Build()
 	local y = -30
-	local hint = win:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
-	hint:SetPoint("TOPLEFT", 16, y)
-	hint:SetText("Sound buttons: left-click next, right-click previous.")
+	Text(y, "GameFontNormal", "Play a sound when")
+	Text(y, "GameFontNormal", "Sound", 320)
 	y = y - 18
 	Options.rows = {}
 	for _, ev in ipairs(ns.EVENTS) do
-		Options.rows[ev] = {
+		local row = {
 			check = Check(y, ns.LABELS[ev], function() return ns.db.on[ev] end, function(v) ns.db.on[ev] = v end),
 			sound = SoundButton(y, ev),
 		}
+		row.play = Speaker(win, function() return ns.db.sound[ev] end)
+		row.play:SetPoint("LEFT", row.sound, "RIGHT", 6, 0)
+		Options.rows[ev] = row
 		y = y - ROW
 	end
-	y = y - 6
+
+	y = y - 10
+	Text(y, "GameFontNormal", "General")
+	y = y - 18
 	Options.master = Check(y, "Play even with sound effects off (Master channel)",
 		function() return ns.db.master end, function(v) ns.db.master = v end)
+	Tooltip(Options.master, "On: sounds use the Master channel, so they play even when Sound Effects are muted.\n"
+		.. "Off: they follow your Sound Effects volume.")
+	y = y - ROW
+	Options.debug = Check(y, "Print each detected change in chat",
+		function() return ns.db.debug end, function(v) ns.db.debug = v end)
+
+	Options.test = Button("Test all sounds", 140, function() ns.Sounds.TestAll() end)
+	Options.test:SetPoint("BOTTOMLEFT", 14, 14)
+	Tooltip(Options.test, "Plays every enabled change's sound, one after another, and names each in chat.")
+	Options.reset = Button("Reset to defaults", 140, ResetToDefaults)
+	Options.reset:SetPoint("BOTTOMRIGHT", -14, 14)
 end
 
 local function RegisterBlizzardOptions()
@@ -98,6 +173,7 @@ local function RegisterBlizzardOptions()
 end
 
 win:SetScript("OnShow", Refresh)
+win:SetScript("OnHide", function() ns.Picker.Close() end)
 
 function Options.Toggle()
 	win:SetShown(not win:IsShown())

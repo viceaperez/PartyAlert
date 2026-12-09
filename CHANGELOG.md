@@ -1,5 +1,12 @@
 # PartyPing
 
+## v0.2.0
+- New settings window: each party change has an on/off box, a sound drop-down and a speaker button
+  to hear its sound. In the drop-down, click a name to choose it (it plays), or its speaker to only listen.
+- "Test all sounds" and "Reset to defaults" buttons; the debug messages switch is in the window too.
+- A sound drop-down is greyed out while its change is turned off.
+- Starting a test again stops the one still playing.
+
 ## v0.1.0
 - Plays a sound when your party changes: someone joins or leaves (you joining or the party ending
   counts too), the leader changes, a member goes offline or comes back online, or the loot method or

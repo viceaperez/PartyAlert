@@ -42,20 +42,30 @@ function Sounds.Available()
 	return list
 end
 
--- The key step places after key in the available list (wraps around).
-function Sounds.Cycle(key, step)
-	local list = Sounds.Available()
-	if #list == 0 then return key end
-	local at = 0
-	for i, s in ipairs(list) do
-		if s.key == key then at = i break end
-	end
-	return list[(at - 1 + step) % #list + 1].key
-end
-
 function Sounds.Play(key)
 	local id = Sounds.Id(key)
 	if not id then return false end
 	PlaySound(id, ns.db and ns.db.master and "Master" or "SFX")
 	return true
+end
+
+-- Play every enabled change's sound, a short gap apart, naming each in chat.
+-- Starting a new run cancels the rest of the previous one.
+local run = 0
+Sounds.TEST_GAP = 1.2
+function Sounds.TestAll()
+	run = run + 1
+	local mine, delay = run, 0
+	for _, ev in ipairs(ns.EVENTS) do
+		if ns.db.on[ev] then
+			C_Timer.After(delay, function()
+				if run ~= mine then return end
+				ns.Print(ns.LABELS[ev] .. ": " .. Sounds.Label(ns.db.sound[ev]))
+				Sounds.Play(ns.db.sound[ev])
+			end)
+			delay = delay + Sounds.TEST_GAP
+		end
+	end
+	if delay == 0 then ns.Print("every sound is turned off.") end
+	return delay / Sounds.TEST_GAP
 end

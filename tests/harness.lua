@@ -17,7 +17,7 @@ function Obj:GetScript(n) return self.scripts[n] end
 function Obj:RegisterEvent(e) self.events[e] = true end
 function Obj:UnregisterEvent(e) self.events[e] = nil end
 function Obj:Show() self.shown = true; if self.scripts.OnShow then self.scripts.OnShow(self) end end
-function Obj:Hide() self.shown = false end
+function Obj:Hide() local was = self.shown; self.shown = false; if was and self.scripts.OnHide then self.scripts.OnHide(self) end end
 function Obj:SetShown(v) if v then self:Show() else self:Hide() end end
 function Obj:IsShown() return self.shown end
 function Obj:SetText(t) self.text = t end
@@ -25,15 +25,19 @@ function Obj:GetText() return self.text end
 function Obj:SetChecked(v) self.checked = v end
 function Obj:GetChecked() return self.checked end
 function Obj:CreateFontString() return New() end
-function Obj:Click(button) if self.scripts.OnClick then self.scripts.OnClick(self, button or "LeftButton") end end
+function Obj:CreateTexture() return New() end
+function Obj:GetParent() return self.parent end
+function Obj:SetEnabled(v) self.enabled = v and true or false end
+function Obj:IsEnabled() return self.enabled ~= false end
+function Obj:Click(button) if self:IsEnabled() and self.scripts.OnClick then self.scripts.OnClick(self, button or "LeftButton") end end
 function New(name)
 	local o = setmetatable({ scripts = {}, events = {}, shown = true, name = name }, Obj)
 	frames[#frames + 1] = o
 	if name then _G[name] = o end
 	return o
 end
-function CreateFrame(_, name) return New(name) end
-UIParent = New("UIParent")
+function CreateFrame(_, name, parent) local o = New(name); o.parent = parent; return o end
+UIParent = New("UIParent"); GameTooltip = New("GameTooltip")
 UISpecialFrames = {}
 SlashCmdList = {}
 local registered
@@ -204,24 +208,69 @@ SlashCmdList.PARTYPING("")
 check("/pping opens window", PartyPingSettings:IsShown(), true)
 local row = ns.Options.rows.join
 check("sound button shows label", row.sound:GetText(), "Party invite")
+
 played = {}
-row.sound:Click("LeftButton")
-check("left-click: next available sound", PartyPingDB.sound.join, "IG_PLAYER_INVITE_DECLINE")
-check("left-click plays preview", played[1], 882)
-row.sound:Click("RightButton"); row.sound:Click("RightButton")
-check("right-click wraps to last available", PartyPingDB.sound.join, "IG_QUEST_LIST_COMPLETE")
-check("label refreshed", row.sound:GetText(), "Quest complete")
+row.play:Click()
+check("speaker plays the row's sound", played[1], 880)
+
+row.sound:Click()
+local Pk = ns.Picker
+check("sound button opens picker", Pk.IsOpen(), true)
+check("picker lists only sounds the client has", #Pk.entries, 8)
+local ticked
+for _, e in ipairs(Pk.entries) do if e.mark:IsShown() then ticked = e.key end end
+check("picker ticks the current sound", ticked, "IG_PLAYER_INVITE")
+
+played = {}
+Pk.entries[4].listen:Click()
+check("picker speaker previews", played[1], SOUNDKIT[Pk.entries[4].key])
+check("preview keeps selection", PartyPingDB.sound.join, "IG_PLAYER_INVITE")
+check("preview keeps picker open", Pk.IsOpen(), true)
+
+played = {}
+check("entry 3 is Ready check", Pk.entries[3].label:GetText(), "Ready check")
+Pk.entries[3]:Click()
+check("choosing an entry saves it", PartyPingDB.sound.join, "READY_CHECK")
+check("choosing plays it", played[1], 8960)
+check("choosing closes picker", Pk.IsOpen(), false)
+check("button label refreshed", row.sound:GetText(), "Ready check")
+
+row.sound:Click(); row.sound:Click()
+check("second click on the same button closes picker", Pk.IsOpen(), false)
+row.sound:Click(); ns.Options.rows.leave.sound:Click()
+check("other row's button moves the picker", Pk.IsOpen(), true)
+PartyPingSettings:Hide()
+check("closing the window closes picker", Pk.IsOpen(), false)
+PartyPingSettings:Show()
+
 row.check:SetChecked(false); row.check:Click()
 check("checkbox turns join off", PartyPingDB.on.join, false)
+check("sound button disabled while off", row.sound:IsEnabled(), false)
+row.check:SetChecked(true); row.check:Click()
+check("sound button enabled again", row.sound:IsEnabled(), true)
+
 ns.Options.master:SetChecked(false); ns.Options.master:Click()
 check("master checkbox", PartyPingDB.master, false)
+ns.Options.debug:SetChecked(true); ns.Options.debug:Click()
+check("debug checkbox", PartyPingDB.debug, true)
+
+-- Test all: only enabled sounds; a second click cancels the rest of the first run
+PartyPingDB.on.loot = false
+played = {}; ns.Options.test:Click(); ns.Options.test:Click(); flushTimers()
+check("Test all plays 5 enabled sounds once", #played, 5)
+
+ns.Options.reset:Click()
+check("reset: sound", PartyPingDB.sound.join, "IG_PLAYER_INVITE")
+check("reset: loot back on", PartyPingDB.on.loot, true)
+check("reset: master", PartyPingDB.master, true)
+check("reset: debug", PartyPingDB.debug, false)
+check("reset: label", row.sound:GetText(), "Party invite")
+
 SlashCmdList.PARTYPING("")
 check("/pping closes window", PartyPingSettings:IsShown(), false)
 
--- /pping test plays only enabled sounds, one per timer
-PartyPingDB.on.join = true; PartyPingDB.on.loot = false
 played = {}; SlashCmdList.PARTYPING("test"); flushTimers()
-check("/pping test plays 5 enabled sounds", #played, 5)
+check("/pping test plays 6 enabled sounds", #played, 6)
 SlashCmdList.PARTYPING("debug")
 check("/pping debug toggles", PartyPingDB.debug, true)
 

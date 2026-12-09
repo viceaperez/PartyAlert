@@ -10,5 +10,6 @@ Core.lua
 Sounds.lua
 Roster.lua
 Watcher.lua
+Picker.lua
 Options.lua
 Commands.lua
