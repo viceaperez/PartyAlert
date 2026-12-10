@@ -43,6 +43,7 @@ ns.SPELL_SOUNDS = {
 		{ key = "kit:3324", label = "Vanish" },
 		{ key = "kit:3325", label = "Stealth" },
 		{ key = "kit:3339", label = "Sprint" },
+		{ key = "kit:7674", label = "Kick" },
 	} },
 	{ name = "Shaman", sounds = {
 		{ key = "kit:305443", label = "Chain Lightning" },
@@ -62,5 +63,6 @@ ns.SPELL_SOUNDS = {
 	} },
 	{ name = "General", sounds = {
 		{ key = "kit:3315", label = "Hearthstone" },
+		{ key = "kit:1148", label = "Gun Shot" },
 	} },
 }

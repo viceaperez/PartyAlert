@@ -11,7 +11,7 @@
 - "Mute all party sounds" switch in the settings and `/pping mute`. Muting keeps your choices, and
   "Test all sounds" still plays.
 - Spell sounds: the sound chooser has tabs (Interface, then Druid, Mage, Paladin, Priest, Rogue, Shaman,
-  Warlock, Warrior, General) with 38 spell sounds, from Polymorph and Frost Nova to Forever's new Bear
+  Warlock, Warrior, General) with 40 spell sounds, from Polymorph, Kick and a gun shot to Forever's new Bear
   Form and Cat Form sounds.
 - Custom sounds: type any sound kit ID or sound file ID, listen to it, and use it. An ID the game
   doesn't have is refused with a message.

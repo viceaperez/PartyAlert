@@ -13,8 +13,8 @@ notice without watching the party frames.
 | Loot method or threshold changes | Rewards |
 
 The settings window (`/pping`, or Options > AddOns) has one row per change: an on/off box, a sound
-drop-down and a speaker button to hear it. The drop-down has tabs: Interface sounds, then 38 spell
-sounds grouped by class (Polymorph, Frost Nova, Bear Form, Vanish, Battle Shout, Hearthstone, ...).
+drop-down and a speaker button to hear it. The drop-down has tabs: Interface sounds, then 40 spell
+sounds grouped by class (Polymorph, Frost Nova, Bear Form, Vanish, Kick, Battle Shout, Gun Shot, Hearthstone, ...).
 Click a name to choose that sound or its speaker to only listen. At the bottom you can type any sound
 kit ID or sound file ID (find them on [wago.tools](https://wago.tools)), listen to it and use it. Below: mute all, the Master channel switch (heard even with sound effects
 muted), the minimap button, debug messages, **Test all sounds** and **Reset to defaults**. Raids stay
