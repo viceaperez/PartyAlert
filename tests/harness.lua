@@ -72,7 +72,16 @@ SOUNDKIT = {
 	-- RAID_BOSS_EMOTE_WARNING, UI_RAID_BOSS_WHISPER_WARNING, UI_MAP_WAYPOINT_CHAT_SHARE and
 	-- IG_MAINMENU_OPTION_CHECKBOX_ON left out: missing keys must be skipped
 }
-function PlaySound(id, channel) played[#played + 1] = id; channels[#channels + 1] = channel end
+-- 999999 is an ID the game does not have; 666 makes PlaySound raise an error
+function PlaySound(id, channel)
+	if id == 666 then error("bad sound") end
+	played[#played + 1] = id; channels[#channels + 1] = channel
+	return id ~= 999999
+end
+function PlaySoundFile(id, channel)
+	played[#played + 1] = "f" .. id; channels[#channels + 1] = channel
+	return id ~= 999999
+end
 local printed = {}
 function print(s) printed[#printed + 1] = s end
 
@@ -224,7 +233,7 @@ check("speaker plays the row's sound", played[1], 880)
 row.sound:Click()
 local Pk = ns.Picker
 check("sound button opens picker", Pk.IsOpen(), true)
-check("picker lists only sounds the client has", #Pk.entries, 8)
+check("Interface tab lists only sounds the client has", #Pk.entries, 8)
 local ticked
 for _, e in ipairs(Pk.entries) do if e.mark:IsShown() then ticked = e.key end end
 check("picker ticks the current sound", ticked, "IG_PLAYER_INVITE")
@@ -250,6 +259,68 @@ check("other row's button moves the picker", Pk.IsOpen(), true)
 PartyPingSettings:Hide()
 check("closing the window closes picker", Pk.IsOpen(), false)
 PartyPingSettings:Show()
+
+-- spell sound groups
+local groups = ns.Sounds.Groups()
+check("first group is Interface", groups[1].name, "Interface")
+check("10 groups (Interface + 9 spell groups)", #groups, 10)
+row.sound:Click()
+check("one tab per group", #Pk.groupButtons, 10)
+check("opens on the current sound's group", Pk.ShownGroup(), 1)
+Pk.groupButtons[3]:Click()
+check("Mage tab shows Polymorph first", Pk.entries[1].label:GetText(), "Polymorph")
+local shown = 0
+for _, e in ipairs(Pk.entries) do if e:IsShown() then shown = shown + 1 end end
+check("Mage tab shows its 7 sounds", shown, 7)
+played = {}
+Pk.entries[1]:Click()
+check("choosing a spell sound saves its kit", PartyPingDB.sound.join, "kit:1372")
+check("spell sound plays by kit ID", played[1], 1372)
+check("button shows the spell name", row.sound:GetText(), "Polymorph")
+row.sound:Click()
+check("reopens on the Mage tab", Pk.ShownGroup(), 3)
+check("Polymorph ticked", Pk.entries[1].mark:IsShown(), true)
+check("custom box empty for a listed sound", Pk.custom.box:GetText(), "")
+Pk.Close()
+
+-- the watcher plays spell sounds too
+G.kind = "party"; G.party[#G.party + 1] = P("S")
+check("join plays the spell sound", step("GROUP_ROSTER_UPDATE"), "1372")
+table.remove(G.party); step("GROUP_ROSTER_UPDATE")
+
+-- custom IDs
+row.sound:Click()
+Pk.custom.use:Click()
+check("Use with an empty box asks for an ID", Pk.custom.status:GetText():find("Type an ID", 1, true) ~= nil, true)
+Pk.custom.box:SetText("999999")
+Pk.custom.use:Click()
+check("unknown ID: message", Pk.custom.status:GetText():find("no sound with that ID", 1, true) ~= nil, true)
+check("unknown ID: not saved", PartyPingDB.sound.join, "kit:1372")
+check("unknown ID: picker stays open", Pk.IsOpen(), true)
+Pk.custom.box:SetText("12345")
+Pk.custom.box.scripts.OnEnterPressed(Pk.custom.box)
+check("Enter uses a custom kit ID", PartyPingDB.sound.join, "kit:12345")
+check("custom kit label", row.sound:GetText(), "Sound kit 12345")
+row.sound:Click()
+check("custom ID comes back in the box", Pk.custom.box:GetText(), "12345")
+check("custom ID opens on the first tab", Pk.ShownGroup(), 1)
+Pk.custom.kind:Click()
+check("kind switches to file", Pk.custom.kind:GetText(), "Sound file ID")
+Pk.custom.box:SetText("569526")
+played = {}
+Pk.custom.listen:Click()
+check("custom speaker previews a file", played[1], "f569526")
+check("preview does not choose", PartyPingDB.sound.join, "kit:12345")
+Pk.custom.use:Click()
+check("Use saves a file ID", PartyPingDB.sound.join, "file:569526")
+check("custom file label", row.sound:GetText(), "Sound file 569526")
+check("file sound on the chosen channel", channels[#channels], PartyPingDB.master and "Master" or "SFX")
+row.sound:Click()
+check("file ID comes back with its kind", Pk.custom.kind:GetText(), "Sound file ID")
+Pk.custom.kind:Click(); Pk.Close()
+PartyPingDB.sound.join = "IG_PLAYER_INVITE"
+check("a PlaySound error is caught", ns.Sounds.Play("kit:666"), false)
+ns.Changed()
 
 row.check:SetChecked(false); row.check:Click()
 check("checkbox turns join off", PartyPingDB.on.join, false)

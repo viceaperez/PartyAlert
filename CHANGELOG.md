@@ -10,6 +10,11 @@
   (the icon turns grey while muted), drag to move it. Hide it in the settings or with `/pping minimap`.
 - "Mute all party sounds" switch in the settings and `/pping mute`. Muting keeps your choices, and
   "Test all sounds" still plays.
+- Spell sounds: the sound chooser has tabs (Interface, then Druid, Mage, Paladin, Priest, Rogue, Shaman,
+  Warlock, Warrior, General) with 38 spell sounds, from Polymorph and Frost Nova to Forever's new Bear
+  Form and Cat Form sounds.
+- Custom sounds: type any sound kit ID or sound file ID, listen to it, and use it. An ID the game
+  doesn't have is refused with a message.
 - Hover hints use PartyPing's own tooltip instead of the game tooltip, which addon code must not take
   over (it could leave the next unit tooltip blank in instances).
 

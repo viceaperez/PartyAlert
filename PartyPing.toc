@@ -7,6 +7,7 @@
 ## IconTexture: Interface\Icons\Spell_Holy_PrayerOfHealing
 
 Core.lua
+SpellSounds.lua
 Sounds.lua
 Roster.lua
 Watcher.lua
