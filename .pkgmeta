@@ -1,4 +1,4 @@
-package-as: PartyPing
+package-as: PartyAlert
 
 manual-changelog:
   filename: CHANGELOG.md

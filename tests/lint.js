@@ -1,6 +1,6 @@
 const lp=require("luaparse"),fs=require("fs"),path=require("path");
 const root=process.argv[2]||path.join(__dirname,"..");
-const toc=fs.readFileSync(path.join(root,"PartyPing.toc"),"utf8").split(/\r?\n/).filter(l=>l&&!l.startsWith("#"));
+const toc=fs.readFileSync(path.join(root,"PartyAlert.toc"),"utf8").split(/\r?\n/).filter(l=>l&&!l.startsWith("#"));
 const g=new Set(),defined=new Set(),used=new Map();
 for(const f of toc){const src=fs.readFileSync(path.join(root,f.split(String.fromCharCode(92)).join("/")),"utf8");
   const ast=lp.parse(src,{scope:true});ast.globals.forEach(x=>g.add(x.name));

@@ -155,7 +155,7 @@ local function BuildCustom(height)
 end
 
 local function Build(parent)
-	frame = CreateFrame("Frame", "PartyPingSoundPicker", parent, "BackdropTemplate")
+	frame = CreateFrame("Frame", "PartyAlertSoundPicker", parent, "BackdropTemplate")
 	if frame.SetBackdrop then
 		frame:SetBackdrop({
 			bgFile = "Interface\\Tooltips\\UI-Tooltip-Background",

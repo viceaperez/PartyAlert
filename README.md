@@ -1,4 +1,4 @@
-# PartyPing
+# PartyAlert
 
 A small World of Warcraft addon for WoW Forever: it plays a sound whenever your party changes, so you
 notice without watching the party frames.
@@ -12,7 +12,7 @@ notice without watching the party frames.
 | The party leader changes | Tutorial popup |
 | Loot method or threshold changes | Rewards |
 
-The settings window (`/pping`, or Options > AddOns) has one row per change: an on/off box, a sound
+The settings window (`/palert`, or Options > AddOns) has one row per change: an on/off box, a sound
 drop-down and a speaker button to hear it. The drop-down has tabs: Interface sounds, then 40 spell
 sounds grouped by class (Polymorph, Frost Nova, Bear Form, Vanish, Kick, Battle Shout, Gun Shot, Hearthstone, ...).
 Click a name to choose that sound or its speaker to only listen. At the bottom you can type any sound
@@ -27,11 +27,11 @@ Left-click: settings. Right-click: mute or unmute every party sound (the icon tu
 Drag: move it around the minimap.
 
 ## Commands
-- `/pping` (or `/partyping`): open or close the settings window (also under Options > AddOns)
-- `/pping test`: play every enabled sound, one after another
-- `/pping mute`: mute or unmute every party sound
-- `/pping minimap`: show or hide the minimap button
-- `/pping debug`: print each detected change to chat
+- `/palert` (or `/partyalert`): open or close the settings window (also under Options > AddOns)
+- `/palert test`: play every enabled sound, one after another
+- `/palert mute`: mute or unmute every party sound
+- `/palert minimap`: show or hide the minimap button
+- `/palert debug`: print each detected change to chat
 
 ## Development
 Headless tests (lint + WoW API stubs, run with fengari):
@@ -49,7 +49,7 @@ Releases are built by [BigWigsMods/packager](https://github.com/BigWigsMods/pack
 `X-Curse-Project-ID` and the repo has a `CF_API_TOKEN` secret).
 
 ## Credits
-- **Darnaris**: proposed the whole PartyPing concept, a sound for every change in your party.
+- **Darnaris**: proposed the whole PartyAlert concept, a sound for every change in your party.
 - **Yiyo**: the idea for the raid warning when the loot method changes.
 
 ## License

@@ -122,7 +122,7 @@ ITEM_QUALITY_COLORS = { [3] = { hex = "|cff0070dd" } }
 -- load addon -----------------------------------------------------------
 local ns = {}
 for _, f in ipairs(FILES) do
-	assert(load(f.src, f.name))("PartyPing", ns)
+	assert(load(f.src, f.name))("PartyAlert", ns)
 end
 local function fire(ev, ...)
 	for _, fr in ipairs(frames) do
@@ -147,15 +147,15 @@ end
 local function P(guid, leader) return { guid = guid, online = true, leader = leader or false } end
 
 -- saved variables: old file with one setting changed and keys missing
-PartyPingDB = { on = { loot = false }, sound = { join = "READY_CHECK" } }
-fire("ADDON_LOADED", "PartyPing")
-check("saved setting kept", PartyPingDB.on.loot, false)
-check("saved sound kept", PartyPingDB.sound.join, "READY_CHECK")
-check("defaults merged", PartyPingDB.sound.leave, "IG_PLAYER_INVITE_DECLINE")
-check("master default", PartyPingDB.master, true)
-check("options category registered", registered and registered.name, "PartyPing")
-PartyPingDB.on.loot = true
-PartyPingDB.sound.join = "IG_PLAYER_INVITE"
+PartyAlertDB = { on = { loot = false }, sound = { join = "READY_CHECK" } }
+fire("ADDON_LOADED", "PartyAlert")
+check("saved setting kept", PartyAlertDB.on.loot, false)
+check("saved sound kept", PartyAlertDB.sound.join, "READY_CHECK")
+check("defaults merged", PartyAlertDB.sound.leave, "IG_PLAYER_INVITE_DECLINE")
+check("master default", PartyAlertDB.master, true)
+check("options category registered", registered and registered.name, "PartyAlert")
+PartyAlertDB.on.loot = true
+PartyAlertDB.sound.join = "IG_PLAYER_INVITE"
 
 check("login solo: silent", step("PLAYER_ENTERING_WORLD"), "")
 
@@ -188,31 +188,31 @@ G.threshold = 3
 check("loot threshold change", step("PARTY_LOOT_METHOD_CHANGED"), "17316")
 
 -- loot raid warning: Forever returns the method as a number (3 = group loot)
-check("loot warning on by default", PartyPingDB.lootWarning, true)
+check("loot warning on by default", PartyAlertDB.lootWarning, true)
 check("one warning per loot change so far", #warnings, 2)
 check("warning names method and threshold (string method)", warnings[1], "Loot: Group Loot (Uncommon)")
 check("threshold in its quality color", warnings[2], "Loot: Group Loot (|cff0070ddRare|r)")
 warnings = {}; G.loot = 4
 step("PARTY_LOOT_METHOD_CHANGED")
 check("numeric method: English fallback name", warnings[1], "Loot: Need before Greed (|cff0070ddRare|r)")
-warnings = {}; G.loot = 2; PartyPingDB.muted = true
+warnings = {}; G.loot = 2; PartyAlertDB.muted = true
 check("muted: no sound", step("PARTY_LOOT_METHOD_CHANGED"), "")
 check("muted: warning still shown", warnings[1], "Loot: Master Looter (|cff0070ddRare|r)")
-PartyPingDB.muted = false
-warnings = {}; G.loot = 3; PartyPingDB.lootWarning = false
+PartyAlertDB.muted = false
+warnings = {}; G.loot = 3; PartyAlertDB.lootWarning = false
 check("warning off: sound still plays", step("PARTY_LOOT_METHOD_CHANGED"), "17316")
 check("warning off: nothing shown", #warnings, 0)
-PartyPingDB.lootWarning = true
+PartyAlertDB.lootWarning = true
 warnings = {}
 step("GROUP_ROSTER_UPDATE", "PARTY_LEADER_CHANGED")
 check("no loot change: no warning", #warnings, 0)
 
 -- muted event: nothing plays, debug prints it
-PartyPingDB.on.leader = false; PartyPingDB.debug = true; printed = {}
+PartyAlertDB.on.leader = false; PartyAlertDB.debug = true; printed = {}
 G.party[1].leader = true; G.playerLeader = false
 check("muted leader: silent", step("PARTY_LEADER_CHANGED"), "")
 check("debug print names it", printed[1] and printed[1]:find("leader (muted)", 1, true) ~= nil, true)
-PartyPingDB.on.leader = true; PartyPingDB.debug = false
+PartyAlertDB.on.leader = true; PartyAlertDB.debug = false
 
 -- raid: party only
 G.kind = "raid"
@@ -235,10 +235,10 @@ G.secret = false
 check("secret cleared, same roster: silent", step("GROUP_ROSTER_UPDATE"), "")
 
 -- SFX channel
-PartyPingDB.master = false
+PartyAlertDB.master = false
 table.remove(G.party, 3)
 check("leave on SFX", step("GROUP_ROSTER_UPDATE") .. "|" .. channels[#channels], "882|SFX")
-PartyPingDB.master = true
+PartyAlertDB.master = true
 
 -- party ends
 G.kind = "solo"; G.party = {}
@@ -246,14 +246,14 @@ check("party disbanded: leave", step("GROUP_ROSTER_UPDATE"), "882")
 check("still solo: silent", step("GROUP_ROSTER_UPDATE"), "")
 
 -- a sound key the client lacks is skipped without error
-PartyPingDB.sound.join = "NOT_A_SOUND"
+PartyAlertDB.sound.join = "NOT_A_SOUND"
 G.kind = "party"; G.party = { P("G", true) }
 check("missing sound key: silent, no error", step("GROUP_ROSTER_UPDATE"), "")
-PartyPingDB.sound.join = "IG_PLAYER_INVITE"
+PartyAlertDB.sound.join = "IG_PLAYER_INVITE"
 
 -- settings window
-SlashCmdList.PARTYPING("")
-check("/pping opens window", PartyPingSettings:IsShown(), true)
+SlashCmdList.PARTYALERT("")
+check("/palert opens window", PartyAlertSettings:IsShown(), true)
 local row = ns.Options.rows.join
 check("sound button shows label", row.sound:GetText(), "Party invite")
 
@@ -272,13 +272,13 @@ check("picker ticks the current sound", ticked, "IG_PLAYER_INVITE")
 played = {}
 Pk.entries[4].listen:Click()
 check("picker speaker previews", played[1], SOUNDKIT[Pk.entries[4].key])
-check("preview keeps selection", PartyPingDB.sound.join, "IG_PLAYER_INVITE")
+check("preview keeps selection", PartyAlertDB.sound.join, "IG_PLAYER_INVITE")
 check("preview keeps picker open", Pk.IsOpen(), true)
 
 played = {}
 check("entry 3 is Ready check", Pk.entries[3].label:GetText(), "Ready check")
 Pk.entries[3]:Click()
-check("choosing an entry saves it", PartyPingDB.sound.join, "READY_CHECK")
+check("choosing an entry saves it", PartyAlertDB.sound.join, "READY_CHECK")
 check("choosing plays it", played[1], 8960)
 check("choosing closes picker", Pk.IsOpen(), false)
 check("button label refreshed", row.sound:GetText(), "Ready check")
@@ -287,9 +287,9 @@ row.sound:Click(); row.sound:Click()
 check("second click on the same button closes picker", Pk.IsOpen(), false)
 row.sound:Click(); ns.Options.rows.leave.sound:Click()
 check("other row's button moves the picker", Pk.IsOpen(), true)
-PartyPingSettings:Hide()
+PartyAlertSettings:Hide()
 check("closing the window closes picker", Pk.IsOpen(), false)
-PartyPingSettings:Show()
+PartyAlertSettings:Show()
 
 -- spell sound groups
 local groups = ns.Sounds.Groups()
@@ -305,7 +305,7 @@ for _, e in ipairs(Pk.entries) do if e:IsShown() then shown = shown + 1 end end
 check("Mage tab shows its 7 sounds", shown, 7)
 played = {}
 Pk.entries[1]:Click()
-check("choosing a spell sound saves its kit", PartyPingDB.sound.join, "kit:1372")
+check("choosing a spell sound saves its kit", PartyAlertDB.sound.join, "kit:1372")
 check("spell sound plays by kit ID", played[1], 1372)
 check("button shows the spell name", row.sound:GetText(), "Polymorph")
 row.sound:Click()
@@ -326,11 +326,11 @@ check("Use with an empty box asks for an ID", Pk.custom.status:GetText():find("T
 Pk.custom.box:SetText("999999")
 Pk.custom.use:Click()
 check("unknown ID: message", Pk.custom.status:GetText():find("no sound with that ID", 1, true) ~= nil, true)
-check("unknown ID: not saved", PartyPingDB.sound.join, "kit:1372")
+check("unknown ID: not saved", PartyAlertDB.sound.join, "kit:1372")
 check("unknown ID: picker stays open", Pk.IsOpen(), true)
 Pk.custom.box:SetText("12345")
 Pk.custom.box.scripts.OnEnterPressed(Pk.custom.box)
-check("Enter uses a custom kit ID", PartyPingDB.sound.join, "kit:12345")
+check("Enter uses a custom kit ID", PartyAlertDB.sound.join, "kit:12345")
 check("custom kit label", row.sound:GetText(), "Sound kit 12345")
 row.sound:Click()
 check("custom ID comes back in the box", Pk.custom.box:GetText(), "12345")
@@ -341,84 +341,84 @@ Pk.custom.box:SetText("569526")
 played = {}
 Pk.custom.listen:Click()
 check("custom speaker previews a file", played[1], "f569526")
-check("preview does not choose", PartyPingDB.sound.join, "kit:12345")
+check("preview does not choose", PartyAlertDB.sound.join, "kit:12345")
 Pk.custom.use:Click()
-check("Use saves a file ID", PartyPingDB.sound.join, "file:569526")
+check("Use saves a file ID", PartyAlertDB.sound.join, "file:569526")
 check("custom file label", row.sound:GetText(), "Sound file 569526")
-check("file sound on the chosen channel", channels[#channels], PartyPingDB.master and "Master" or "SFX")
+check("file sound on the chosen channel", channels[#channels], PartyAlertDB.master and "Master" or "SFX")
 row.sound:Click()
 check("file ID comes back with its kind", Pk.custom.kind:GetText(), "Sound file ID")
 Pk.custom.kind:Click(); Pk.Close()
-PartyPingDB.sound.join = "IG_PLAYER_INVITE"
+PartyAlertDB.sound.join = "IG_PLAYER_INVITE"
 check("a PlaySound error is caught", ns.Sounds.Play("kit:666"), false)
 ns.Changed()
 
 row.check:SetChecked(false); row.check:Click()
-check("checkbox turns join off", PartyPingDB.on.join, false)
+check("checkbox turns join off", PartyAlertDB.on.join, false)
 check("sound button disabled while off", row.sound:IsEnabled(), false)
 row.check:SetChecked(true); row.check:Click()
 check("sound button enabled again", row.sound:IsEnabled(), true)
 
 ns.Options.master:SetChecked(false); ns.Options.master:Click()
-check("master checkbox", PartyPingDB.master, false)
+check("master checkbox", PartyAlertDB.master, false)
 ns.Options.debug:SetChecked(true); ns.Options.debug:Click()
-check("debug checkbox", PartyPingDB.debug, true)
+check("debug checkbox", PartyAlertDB.debug, true)
 
 -- hover hints use our own tooltip, never GameTooltip (taint)
 ns.Options.master.scripts.OnEnter(ns.Options.master)
-check("hint shown in PartyPingTooltip", rawget(PartyPingTooltip, "owner"), ns.Options.master)
+check("hint shown in PartyAlertTooltip", rawget(PartyAlertTooltip, "owner"), ns.Options.master)
 check("GameTooltip untouched", rawget(GameTooltip, "owner"), nil)
 ns.Options.master.scripts.OnLeave(ns.Options.master)
-check("hint hidden on leave", PartyPingTooltip:IsShown(), false)
+check("hint hidden on leave", PartyAlertTooltip:IsShown(), false)
 
 -- loot warning checkbox
 check("loot warning box ticked", ns.Options.lootWarning:GetChecked(), true)
 ns.Options.lootWarning:SetChecked(false); ns.Options.lootWarning:Click()
-check("unticking turns the warning off", PartyPingDB.lootWarning, false)
+check("unticking turns the warning off", PartyAlertDB.lootWarning, false)
 
 -- Test all: only enabled sounds; a second click cancels the rest of the first run
-PartyPingDB.on.loot = false
+PartyAlertDB.on.loot = false
 played = {}; ns.Options.test:Click(); ns.Options.test:Click(); flushTimers()
 check("Test all plays 5 enabled sounds once", #played, 5)
 
 ns.Options.reset:Click()
-check("reset: sound", PartyPingDB.sound.join, "IG_PLAYER_INVITE")
-check("reset: loot back on", PartyPingDB.on.loot, true)
-check("reset: master", PartyPingDB.master, true)
-check("reset: debug", PartyPingDB.debug, false)
-check("reset: loot warning", PartyPingDB.lootWarning, true)
+check("reset: sound", PartyAlertDB.sound.join, "IG_PLAYER_INVITE")
+check("reset: loot back on", PartyAlertDB.on.loot, true)
+check("reset: master", PartyAlertDB.master, true)
+check("reset: debug", PartyAlertDB.debug, false)
+check("reset: loot warning", PartyAlertDB.lootWarning, true)
 check("reset: label", row.sound:GetText(), "Party invite")
 
-SlashCmdList.PARTYPING("")
-check("/pping closes window", PartyPingSettings:IsShown(), false)
+SlashCmdList.PARTYALERT("")
+check("/palert closes window", PartyAlertSettings:IsShown(), false)
 
-played = {}; SlashCmdList.PARTYPING("test"); flushTimers()
-check("/pping test plays 6 enabled sounds", #played, 6)
-SlashCmdList.PARTYPING("debug")
-check("/pping debug toggles", PartyPingDB.debug, true)
+played = {}; SlashCmdList.PARTYALERT("test"); flushTimers()
+check("/palert test plays 6 enabled sounds", #played, 6)
+SlashCmdList.PARTYALERT("debug")
+check("/palert debug toggles", PartyAlertDB.debug, true)
 
 -- minimap button
-local MB = PartyPingMinimapButton
+local MB = PartyAlertMinimapButton
 fire("PLAYER_LOGIN")
 check("minimap button shown by default", MB:IsShown(), true)
 check("minimap button placed on the edge", MB.point and MB.point[1], "CENTER")
 local lines = {}
-function PartyPingTooltip:AddLine(s) lines[#lines + 1] = s end
-function PartyPingTooltip:GetOwner() return rawget(self, "owner") end
+function PartyAlertTooltip:AddLine(s) lines[#lines + 1] = s end
+function PartyAlertTooltip:GetOwner() return rawget(self, "owner") end
 
-PartyPingSettings:Hide()
+PartyAlertSettings:Hide()
 MB:Click("LeftButton")
-check("left-click opens settings", PartyPingSettings:IsShown(), true)
+check("left-click opens settings", PartyAlertSettings:IsShown(), true)
 MB:Click("LeftButton")
-check("left-click again closes settings", PartyPingSettings:IsShown(), false)
+check("left-click again closes settings", PartyAlertSettings:IsShown(), false)
 
-PartyPingSettings:Show()
+PartyAlertSettings:Show()
 MB.scripts.OnEnter(MB)
-check("minimap hint in own tooltip", rawget(PartyPingTooltip, "owner"), MB)
+check("minimap hint in own tooltip", rawget(PartyAlertTooltip, "owner"), MB)
 check("hint says sounds on", lines[2], "Party sounds: on")
 lines = {}
 MB:Click("RightButton")
-check("right-click mutes", PartyPingDB.muted, true)
+check("right-click mutes", PartyAlertDB.muted, true)
 check("icon greyed while muted", rawget(ns.Minimap.icon, "desat"), true)
 check("hint redrawn: muted", lines[2], "Party sounds: muted")
 check("window mute box follows", ns.Options.mute:GetChecked(), true)
@@ -426,39 +426,39 @@ check("GameTooltip still untouched", rawget(GameTooltip, "owner"), nil)
 MB.scripts.OnLeave(MB)
 
 -- muted: changes are detected but play nothing
-PartyPingDB.debug = true; printed = {}
+PartyAlertDB.debug = true; printed = {}
 G.kind = "party"; G.party[#G.party + 1] = P("M")
 check("muted: join plays nothing", step("GROUP_ROSTER_UPDATE"), "")
 check("muted: debug still names it", printed[#printed] and printed[#printed]:find("join (muted)", 1, true) ~= nil, true)
-PartyPingDB.debug = false
+PartyAlertDB.debug = false
 check("test-all still plays while muted", (function() played = {}; ns.Sounds.TestAll(); flushTimers(); return #played end)(), 6)
 
-SlashCmdList.PARTYPING("mute")
-check("/pping mute unmutes", PartyPingDB.muted, false)
+SlashCmdList.PARTYALERT("mute")
+check("/palert mute unmutes", PartyAlertDB.muted, false)
 check("icon back in colour", rawget(ns.Minimap.icon, "desat"), false)
 table.remove(G.party)
 check("unmuted: leave plays", step("GROUP_ROSTER_UPDATE"), "882")
 
 ns.Options.minimap:SetChecked(false); ns.Options.minimap:Click()
 check("window box hides minimap button", MB:IsShown(), false)
-SlashCmdList.PARTYPING("minimap")
-check("/pping minimap shows it again", MB:IsShown(), true)
-check("window box follows /pping minimap", ns.Options.minimap:GetChecked(), true)
+SlashCmdList.PARTYALERT("minimap")
+check("/palert minimap shows it again", MB:IsShown(), true)
+check("window box follows /palert minimap", ns.Options.minimap:GetChecked(), true)
 
 -- drag: cursor straight above the minimap centre -> 90 degrees
 CURSOR = { 100, 150 }
 MB.scripts.OnDragStart(MB)
 MB.scripts.OnUpdate(MB, 0.02)
 MB.scripts.OnDragStop(MB)
-check("drag saves the angle", math.floor(PartyPingDB.minimap.angle + 0.5), 90)
+check("drag saves the angle", math.floor(PartyAlertDB.minimap.angle + 0.5), 90)
 check("drag stops updating", MB.scripts.OnUpdate, nil)
 
-PartyPingDB.muted = true; PartyPingDB.minimap.hide = true
+PartyAlertDB.muted = true; PartyAlertDB.minimap.hide = true
 ns.Options.reset:Click()
-check("reset unmutes", PartyPingDB.muted, false)
+check("reset unmutes", PartyAlertDB.muted, false)
 check("reset shows the minimap button", MB:IsShown(), true)
-check("reset keeps the button's place", math.floor(PartyPingDB.minimap.angle + 0.5), 90)
-PartyPingSettings:Hide()
+check("reset keeps the button's place", math.floor(PartyAlertDB.minimap.angle + 0.5), 90)
+PartyAlertSettings:Hide()
 
 io.write(failures == 0 and "ALL PASS\n" or (failures .. " FAILED\n"))
 if failures > 0 then error(failures .. " test(s) failed") end

@@ -7,7 +7,7 @@ local _, ns = ...
 local Tooltip = {}
 ns.Tooltip = Tooltip
 
-local tip = CreateFrame("GameTooltip", "PartyPingTooltip", UIParent, "GameTooltipTemplate")
+local tip = CreateFrame("GameTooltip", "PartyAlertTooltip", UIParent, "GameTooltipTemplate")
 Tooltip.frame = tip
 
 -- content: a string (wrapped text) or a function(tip) that adds the lines.

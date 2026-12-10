@@ -1,18 +1,18 @@
--- Commands: /pping (or /partyping).
+-- Commands: /palert (or /partyalert).
 
 local _, ns = ...
 
 local HELP = {
-	"/pping - open or close the settings window",
-	"/pping test - play every enabled sound, one after another",
-	"/pping mute - mute or unmute every party sound",
-	"/pping minimap - show or hide the minimap button",
-	"/pping debug - print each detected party change to chat (on/off)",
+	"/palert - open or close the settings window",
+	"/palert test - play every enabled sound, one after another",
+	"/palert mute - mute or unmute every party sound",
+	"/palert minimap - show or hide the minimap button",
+	"/palert debug - print each detected party change to chat (on/off)",
 }
 
-SLASH_PARTYPING1 = "/pping"
-SLASH_PARTYPING2 = "/partyping"
-SlashCmdList.PARTYPING = function(msg)
+SLASH_PARTYALERT1 = "/palert"
+SLASH_PARTYALERT2 = "/partyalert"
+SlashCmdList.PARTYALERT = function(msg)
 	local cmd = (msg or ""):lower():match("^%s*(%S*)")
 	if cmd == "" then
 		ns.Options.Toggle()

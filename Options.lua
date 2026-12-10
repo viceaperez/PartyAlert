@@ -12,7 +12,7 @@ local ROW = 30
 local SPEAKER = "Interface\\Common\\VoiceChat-Speaker"
 local ARROW = "Interface\\Buttons\\UI-ScrollBar-ScrollDownButton-Up"
 
-local win = CreateFrame("Frame", "PartyPingSettings", UIParent, "BasicFrameTemplateWithInset")
+local win = CreateFrame("Frame", "PartyAlertSettings", UIParent, "BasicFrameTemplateWithInset")
 win:SetSize(500, 286 + ROW * #ns.EVENTS)
 win:SetPoint("CENTER")
 win:SetFrameStrata("DIALOG")
@@ -23,13 +23,13 @@ win:RegisterForDrag("LeftButton")
 win:SetScript("OnDragStart", win.StartMoving)
 win:SetScript("OnDragStop", win.StopMovingOrSizing)
 win:Hide()
-tinsert(UISpecialFrames, "PartyPingSettings") -- close with Escape
+tinsert(UISpecialFrames, "PartyAlertSettings") -- close with Escape
 Options.window = win
 
 do
 	local title = win.TitleText or win:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
 	if not win.TitleText then title:SetPoint("TOP", 0, -5) end
-	title:SetText("PartyPing")
+	title:SetText("PartyAlert")
 end
 
 local refreshers = {}
@@ -166,7 +166,7 @@ local function RegisterBlizzardOptions()
 	local panel = CreateFrame("Frame")
 	local t = panel:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
 	t:SetPoint("TOPLEFT", 16, -16)
-	t:SetText("PartyPing")
+	t:SetText("PartyAlert")
 	local b = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
 	b:SetSize(180, 24)
 	b:SetPoint("TOPLEFT", t, "BOTTOMLEFT", 0, -12)
@@ -175,7 +175,7 @@ local function RegisterBlizzardOptions()
 		if SettingsPanel and SettingsPanel:IsShown() then HideUIPanel(SettingsPanel) end
 		win:Show()
 	end)
-	Settings.RegisterAddOnCategory(Settings.RegisterCanvasLayoutCategory(panel, "PartyPing"))
+	Settings.RegisterAddOnCategory(Settings.RegisterCanvasLayoutCategory(panel, "PartyAlert"))
 end
 
 win:SetScript("OnShow", Refresh)

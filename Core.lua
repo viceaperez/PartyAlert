@@ -60,7 +60,7 @@ function ns.Changed()
 end
 
 function ns.Print(msg)
-	print("|cff66ccffPartyPing|r: " .. msg)
+	print("|cff66ccffPartyAlert|r: " .. msg)
 end
 
 local loader = CreateFrame("Frame")
@@ -68,7 +68,7 @@ loader:RegisterEvent("ADDON_LOADED")
 loader:SetScript("OnEvent", function(self, _, name)
 	if name ~= ADDON then return end
 	self:UnregisterEvent("ADDON_LOADED")
-	PartyPingDB = Merge(type(PartyPingDB) == "table" and PartyPingDB or {}, ns.defaults)
-	ns.db = PartyPingDB
+	PartyAlertDB = Merge(type(PartyAlertDB) == "table" and PartyAlertDB or {}, ns.defaults)
+	ns.db = PartyAlertDB
 	for _, f in ipairs(inits) do f() end
 end)

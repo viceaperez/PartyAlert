@@ -8,7 +8,7 @@ ns.Minimap = Minimap_
 
 local atan2 = math.atan2 or math.atan
 
-local button = CreateFrame("Button", "PartyPingMinimapButton", Minimap)
+local button = CreateFrame("Button", "PartyAlertMinimapButton", Minimap)
 button:SetSize(31, 31)
 button:SetFrameStrata("MEDIUM")
 button:SetFrameLevel(8)
@@ -84,7 +84,7 @@ button:SetScript("OnClick", function(_, mouse)
 end)
 
 ns.Tooltip.Attach(button, function(tip)
-	tip:AddLine("PartyPing")
+	tip:AddLine("PartyAlert")
 	if ns.db.muted then
 		tip:AddLine("Party sounds: muted", 1, 0.3, 0.3)
 	else

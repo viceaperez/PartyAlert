@@ -1,6 +1,6 @@
 const {lua,lauxlib,lualib,to_luastring}=require("fengari");const fs=require("fs"),path=require("path");
 const root=process.argv[2]||path.join(__dirname,"..");
-const files=fs.readFileSync(path.join(root,"PartyPing.toc"),"utf8").split(/\r?\n/).filter(l=>l&&!l.startsWith("#"));
+const files=fs.readFileSync(path.join(root,"PartyAlert.toc"),"utf8").split(/\r?\n/).filter(l=>l&&!l.startsWith("#"));
 const L=lauxlib.luaL_newstate();lualib.luaL_openlibs(L);
 lua.lua_createtable(L,0,0);
 files.forEach((f,i)=>{lua.lua_createtable(L,0,2);
