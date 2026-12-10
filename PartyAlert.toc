@@ -5,6 +5,7 @@
 ## Version: @project-version@
 ## SavedVariables: PartyAlertDB
 ## IconTexture: Interface\Icons\Spell_Holy_PrayerOfHealing
+## X-Curse-Project-ID: 1865300
 
 Core.lua
 SpellSounds.lua

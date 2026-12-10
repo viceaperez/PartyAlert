@@ -1,4 +1,4 @@
-# Push a tag like v1.2.1 (release) or v1.2.1-beta1 (beta) to test, package and upload to CurseForge.
+# Push a tag like v1.0 (release) or v1.0-beta1 (beta) to test, package and upload to CurseForge.
 name: Release
 
 on:

@@ -44,9 +44,9 @@ npm test
 
 ## Releasing
 Releases are built by [BigWigsMods/packager](https://github.com/BigWigsMods/packager): add the notes to
-`CHANGELOG.md`, then push a tag `vX.Y.Z` (or `vX.Y.Z-betaN`). The workflow runs the tests, fills the
-`.toc` version and uploads the zip to GitHub Releases (and to CurseForge once the `.toc` has an
-`X-Curse-Project-ID` and the repo has a `CF_API_TOKEN` secret).
+`CHANGELOG.md`, then push a tag `vX.Y` (or `vX.Y-betaN`; X = version, Y = revision). The workflow runs the tests,
+fills the `.toc` version and uploads the zip to GitHub Releases and to CurseForge (project 1865300,
+with the repo's `CF_API_TOKEN` secret).
 
 ## Credits
 - **Darnaris**: proposed the whole PartyAlert concept, a sound for every change in your party.
