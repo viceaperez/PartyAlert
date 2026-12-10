@@ -18,10 +18,12 @@
 - Loot raid warning: when the loot method or threshold changes, the new one shows in the middle of
   your screen like a raid warning ("Loot: Group Loot (Uncommon)"). Only you see it; switch it off in
   the settings. It shows even while party sounds are muted.
+  Idea by Yiyo.
 - Hover hints use PartyPing's own tooltip instead of the game tooltip, which addon code must not take
   over (it could leave the next unit tooltip blank in instances).
 
 ## v0.1.0
+- First release of the addon concept proposed by Darnaris.
 - Plays a sound when your party changes: someone joins or leaves (you joining or the party ending
   counts too), the leader changes, a member goes offline or comes back online, or the loot method or
   threshold changes.

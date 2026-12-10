@@ -48,5 +48,9 @@ Releases are built by [BigWigsMods/packager](https://github.com/BigWigsMods/pack
 `.toc` version and uploads the zip to GitHub Releases (and to CurseForge once the `.toc` has an
 `X-Curse-Project-ID` and the repo has a `CF_API_TOKEN` secret).
 
+## Credits
+- **Darnaris**: proposed the whole PartyPing concept, a sound for every change in your party.
+- **Yiyo**: the idea for the raid warning when the loot method changes.
+
 ## License
 MIT
