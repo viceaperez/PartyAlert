@@ -107,6 +107,17 @@ function UnitIsConnected(unit) local m = member(unit); return m and m.online end
 function UnitIsGroupLeader(unit) local m = member(unit); return m and m.leader or false end
 C_PartyInfo = { GetLootMethod = function() return G.loot, nil, nil end }
 function GetLootThreshold() return G.threshold end
+-- raid warnings: RaidNotice_AddMessage records the text
+local warnings = {}
+RaidWarningFrame = New("RaidWarningFrame")
+function RaidNotice_AddMessage(frame, text, color)
+	assert(frame == RaidWarningFrame and type(color) == "table")
+	warnings[#warnings + 1] = text
+end
+ChatTypeInfo = { RAID_WARNING = { r = 1, g = 0.28, b = 0 } }
+LOOT_GROUP_LOOT = "Group Loot"
+ITEM_QUALITY2_DESC = "Uncommon"
+ITEM_QUALITY_COLORS = { [3] = { hex = "|cff0070dd" } }
 
 -- load addon -----------------------------------------------------------
 local ns = {}
@@ -175,6 +186,26 @@ G.loot = "group"
 check("loot method change", step("PARTY_LOOT_METHOD_CHANGED"), "17316")
 G.threshold = 3
 check("loot threshold change", step("PARTY_LOOT_METHOD_CHANGED"), "17316")
+
+-- loot raid warning: Forever returns the method as a number (3 = group loot)
+check("loot warning on by default", PartyPingDB.lootWarning, true)
+check("one warning per loot change so far", #warnings, 2)
+check("warning names method and threshold (string method)", warnings[1], "Loot: Group Loot (Uncommon)")
+check("threshold in its quality color", warnings[2], "Loot: Group Loot (|cff0070ddRare|r)")
+warnings = {}; G.loot = 4
+step("PARTY_LOOT_METHOD_CHANGED")
+check("numeric method: English fallback name", warnings[1], "Loot: Need before Greed (|cff0070ddRare|r)")
+warnings = {}; G.loot = 2; PartyPingDB.muted = true
+check("muted: no sound", step("PARTY_LOOT_METHOD_CHANGED"), "")
+check("muted: warning still shown", warnings[1], "Loot: Master Looter (|cff0070ddRare|r)")
+PartyPingDB.muted = false
+warnings = {}; G.loot = 3; PartyPingDB.lootWarning = false
+check("warning off: sound still plays", step("PARTY_LOOT_METHOD_CHANGED"), "17316")
+check("warning off: nothing shown", #warnings, 0)
+PartyPingDB.lootWarning = true
+warnings = {}
+step("GROUP_ROSTER_UPDATE", "PARTY_LEADER_CHANGED")
+check("no loot change: no warning", #warnings, 0)
 
 -- muted event: nothing plays, debug prints it
 PartyPingDB.on.leader = false; PartyPingDB.debug = true; printed = {}
@@ -340,6 +371,11 @@ check("GameTooltip untouched", rawget(GameTooltip, "owner"), nil)
 ns.Options.master.scripts.OnLeave(ns.Options.master)
 check("hint hidden on leave", PartyPingTooltip:IsShown(), false)
 
+-- loot warning checkbox
+check("loot warning box ticked", ns.Options.lootWarning:GetChecked(), true)
+ns.Options.lootWarning:SetChecked(false); ns.Options.lootWarning:Click()
+check("unticking turns the warning off", PartyPingDB.lootWarning, false)
+
 -- Test all: only enabled sounds; a second click cancels the rest of the first run
 PartyPingDB.on.loot = false
 played = {}; ns.Options.test:Click(); ns.Options.test:Click(); flushTimers()
@@ -350,6 +386,7 @@ check("reset: sound", PartyPingDB.sound.join, "IG_PLAYER_INVITE")
 check("reset: loot back on", PartyPingDB.on.loot, true)
 check("reset: master", PartyPingDB.master, true)
 check("reset: debug", PartyPingDB.debug, false)
+check("reset: loot warning", PartyPingDB.lootWarning, true)
 check("reset: label", row.sound:GetText(), "Party invite")
 
 SlashCmdList.PARTYPING("")

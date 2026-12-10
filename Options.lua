@@ -1,6 +1,6 @@
 -- Options: the settings window and an entry under Options > AddOns that opens it.
 --   one row per party change: on/off, sound drop-down (ns.Picker), speaker button to hear it
---   general: mute all, Master channel, minimap button, debug messages
+--   general: mute all, loot raid warning, Master channel, minimap button, debug messages
 --   buttons: Test all, Reset to defaults
 
 local _, ns = ...
@@ -13,7 +13,7 @@ local SPEAKER = "Interface\\Common\\VoiceChat-Speaker"
 local ARROW = "Interface\\Buttons\\UI-ScrollBar-ScrollDownButton-Up"
 
 local win = CreateFrame("Frame", "PartyPingSettings", UIParent, "BasicFrameTemplateWithInset")
-win:SetSize(500, 256 + ROW * #ns.EVENTS)
+win:SetSize(500, 286 + ROW * #ns.EVENTS)
 win:SetPoint("CENTER")
 win:SetFrameStrata("DIALOG")
 win:SetClampedToScreen(true)
@@ -107,6 +107,7 @@ local function ResetToDefaults()
 	ns.db.master = ns.defaults.master
 	ns.db.debug = ns.defaults.debug
 	ns.db.muted = ns.defaults.muted
+	ns.db.lootWarning = ns.defaults.lootWarning
 	ns.db.minimap.hide = ns.defaults.minimap.hide -- the button keeps its place
 	ns.Picker.Close()
 	ns.Changed()
@@ -136,6 +137,11 @@ local function Build()
 	Options.mute = Check(y, "Mute all party sounds",
 		function() return ns.db.muted end, function(v) ns.db.muted = v end)
 	ns.Tooltip.Attach(Options.mute, "Silences every change at once and keeps your choices above. Right-click the minimap button does the same.")
+	y = y - ROW
+	Options.lootWarning = Check(y, "Raid warning on screen when the loot method changes",
+		function() return ns.db.lootWarning end, function(v) ns.db.lootWarning = v end)
+	ns.Tooltip.Attach(Options.lootWarning, "Shows the new loot method and threshold in the middle of your screen, like a raid warning, e.g. \"Loot: Group Loot (Uncommon)\".\n"
+		.. "Only you see it; nothing is sent to chat. Shown even when party sounds are muted.")
 	y = y - ROW
 	Options.master = Check(y, "Play even with sound effects off (Master channel)",
 		function() return ns.db.master end, function(v) ns.db.master = v end)

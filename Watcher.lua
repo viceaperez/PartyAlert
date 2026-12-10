@@ -23,6 +23,7 @@ local function Flush()
 			if ns.db.debug then ns.Print(ev .. (on and "" or " (muted)")) end
 		end
 	end
+	if changes.loot then ns.LootWarning.Show(new) end
 	return played
 end
 Watcher.Flush = Flush

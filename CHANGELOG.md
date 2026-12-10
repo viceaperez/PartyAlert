@@ -15,6 +15,9 @@
   Form and Cat Form sounds.
 - Custom sounds: type any sound kit ID or sound file ID, listen to it, and use it. An ID the game
   doesn't have is refused with a message.
+- Loot raid warning: when the loot method or threshold changes, the new one shows in the middle of
+  your screen like a raid warning ("Loot: Group Loot (Uncommon)"). Only you see it; switch it off in
+  the settings. It shows even while party sounds are muted.
 - Hover hints use PartyPing's own tooltip instead of the game tooltip, which addon code must not take
   over (it could leave the next unit tooltip blank in instances).
 

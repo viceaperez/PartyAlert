@@ -21,6 +21,7 @@ ns.defaults = {
 	master = true, -- play on the Master channel, heard even with sound effects off
 	debug = false, -- print each detected change to chat
 	muted = false, -- silence every party sound at once (minimap right-click)
+	lootWarning = true, -- raid-warning message on screen when the loot method changes
 	minimap = { hide = false, angle = 200 },
 	on = { join = true, leave = true, offline = true, online = true, leader = true, loot = true },
 	sound = {

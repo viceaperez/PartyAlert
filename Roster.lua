@@ -7,7 +7,7 @@
 --   members  [guid] = true for every member whose GUID could be read
 --   online   [guid] = true/false where the connection state could be read
 --   leader   GUID of the leader, if readable
---   loot     "method:threshold", if readable
+--   loot     "method:threshold", if readable (lootMethod, lootThreshold: the two parts)
 --   partial  true when some member's GUID was missing or secret; joins and leaves
 --            are then judged by count alone
 
@@ -30,12 +30,13 @@ local function Kind()
 	return "solo"
 end
 
-local function LootKey()
+local function ReadLoot(s)
 	local getMethod = (C_PartyInfo and C_PartyInfo.GetLootMethod) or GetLootMethod
 	local method = getMethod and Plain((getMethod()))
 	local threshold = GetLootThreshold and Plain((GetLootThreshold()))
-	if method == nil or threshold == nil then return nil end
-	return tostring(method) .. ":" .. tostring(threshold)
+	if method == nil or threshold == nil then return end
+	s.loot = tostring(method) .. ":" .. tostring(threshold)
+	s.lootMethod, s.lootThreshold = method, threshold
 end
 
 local function AddUnit(s, unit)
@@ -59,7 +60,7 @@ function Roster.Read()
 	for i = 1, math.min(others, #PARTY_UNITS) do
 		AddUnit(s, PARTY_UNITS[i])
 	end
-	s.loot = LootKey()
+	ReadLoot(s)
 	return s
 end
 
