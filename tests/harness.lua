@@ -1,7 +1,6 @@
 -- Headless test: stubs the WoW API, loads the addon in toc order, plays party scenarios.
 -- Run from tests/: npm install && npm test
 
-unpack = table.unpack
 tinsert = table.insert
 
 -- frames ---------------------------------------------------------------
@@ -122,7 +121,7 @@ ITEM_QUALITY_COLORS = { [3] = { hex = "|cff0070dd" } }
 -- load addon -----------------------------------------------------------
 local ns = {}
 for _, f in ipairs(FILES) do
-	assert(load(f.src, f.name))("PartyAlert", ns)
+	assert(loadstring(f.src, "@" .. f.name))("PartyAlert", ns)
 end
 local function fire(ev, ...)
 	for _, fr in ipairs(frames) do

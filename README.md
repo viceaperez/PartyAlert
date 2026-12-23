@@ -34,7 +34,7 @@ Drag: move it around the minimap.
 - `/palert debug`: print each detected change to chat
 
 ## Development
-Headless tests (lint + WoW API stubs, run with fengari):
+Headless tests (lint + WoW API stubs, run with [Elune](https://github.com/meorawr/elune), downloaded on the first run):
 
 ```
 cd tests
