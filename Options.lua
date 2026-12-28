@@ -12,25 +12,16 @@ local ROW = 30
 local SPEAKER = "Interface\\Common\\VoiceChat-Speaker"
 local ARROW = "Interface\\Buttons\\UI-ScrollBar-ScrollDownButton-Up"
 
-local win = CreateFrame("Frame", "PartyAlertSettings", UIParent, "BasicFrameTemplateWithInset")
-win:SetSize(500, 286 + ROW * #ns.EVENTS)
-win:SetPoint("CENTER")
-win:SetFrameStrata("DIALOG")
-win:SetClampedToScreen(true)
-win:SetMovable(true)
-win:EnableMouse(true)
-win:RegisterForDrag("LeftButton")
-win:SetScript("OnDragStart", win.StartMoving)
-win:SetScript("OnDragStop", win.StopMovingOrSizing)
-win:Hide()
-tinsert(UISpecialFrames, "PartyAlertSettings") -- close with Escape
+local win, handle = LibStub("LibFrameBroker-1.0"):CreateWindow({
+	id = "PartyAlert.settings",
+	title = "PartyAlert",
+	name = "PartyAlertSettings",
+	width = 500,
+	height = 286 + ROW * #ns.EVENTS,
+	storage = function() return ns.db and ns.db.window end,
+})
 Options.window = win
-
-do
-	local title = win.TitleText or win:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-	if not win.TitleText then title:SetPoint("TOP", 0, -5) end
-	title:SetText("PartyAlert")
-end
+Options.handle = handle
 
 local refreshers = {}
 
@@ -173,7 +164,7 @@ local function RegisterBlizzardOptions()
 	b:SetText("Open settings window")
 	b:SetScript("OnClick", function()
 		if SettingsPanel and SettingsPanel:IsShown() then HideUIPanel(SettingsPanel) end
-		win:Show()
+		handle:Show()
 	end)
 	Settings.RegisterAddOnCategory(Settings.RegisterCanvasLayoutCategory(panel, "PartyAlert"))
 end
@@ -183,10 +174,11 @@ ns.OnChange(Refresh)
 win:SetScript("OnHide", function() ns.Picker.Close() end)
 
 function Options.Toggle()
-	win:SetShown(not win:IsShown())
+	handle:Toggle()
 end
 
 ns.OnInit(function()
+	handle:Refresh() -- the saved spot is there now
 	Build()
 	RegisterBlizzardOptions()
 end)

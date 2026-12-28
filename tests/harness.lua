@@ -8,7 +8,7 @@ local frames = {}
 local Obj = {}
 Obj.__index = function(_, k)
 	local v = rawget(Obj, k); if v then return v end
-	if k == "TitleText" or k == "Text" then return nil end
+	if k == "TitleText" or k == "Text" or k == "CloseButton" or k == "TitleContainer" then return nil end
 	return function() end -- any unknown method: no-op
 end
 function Obj:SetScript(n, f) self.scripts[n] = f end
@@ -30,6 +30,10 @@ function Obj:SetOwner(o) self.owner = o end
 function Obj:SetDesaturated(v) self.desat = v and true or false end
 function Obj:SetPoint(...) self.point = { ... } end
 function Obj:GetWidth() return 140 end
+function Obj:GetName() return self.name end
+function Obj:GetHeight() return 100 end
+function Obj:GetLeft() return self.left or 0 end
+function Obj:GetBottom() return self.bottom or 0 end
 function Obj:GetCenter() return 100, 100 end
 function Obj:GetEffectiveScale() return 1 end
 function Obj:SetEnabled(v) self.enabled = v and true or false end
@@ -46,6 +50,8 @@ UIParent = New("UIParent"); GameTooltip = New("GameTooltip"); Minimap = New("Min
 CURSOR = { 0, 0 }
 function GetCursorPosition() return CURSOR[1], CURSOR[2] end
 UISpecialFrames = {}
+function InCombatLockdown() return false end
+function geterrorhandler() return error end
 SlashCmdList = {}
 local registered
 Settings = {
@@ -494,6 +500,18 @@ check("reset unmutes", PartyAlertDB.muted, false)
 check("reset shows the minimap button", MB:IsShown(), true)
 check("reset keeps the button's place", math.floor(PartyAlertDB.minimap.angle + 0.5), 90)
 PartyAlertSettings:Hide()
+
+-- the settings window keeps its spot (LibFrameBroker)
+do
+	local w = PartyAlertSettings
+	check("window starts at the default", next(PartyAlertDB.window), nil)
+	w.scripts.OnDragStart(w); w.left, w.bottom = 30, -40; w.scripts.OnDragStop(w)
+	check("window spot saved x", PartyAlertDB.window.x, 30)
+	check("window spot saved y", PartyAlertDB.window.y, -40)
+	check("window placed there", w.point[4], 30)
+	local esc = 0; for _, n in ipairs(UISpecialFrames) do if n == "PartyAlertSettings" then esc = esc + 1 end end
+	check("Escape closes it, listed once", esc, 1)
+end
 
 io.write(failures == 0 and "ALL PASS\n" or (failures .. " FAILED\n"))
 if failures > 0 then error(failures .. " test(s) failed") end

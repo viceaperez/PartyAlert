@@ -23,6 +23,7 @@ ns.defaults = {
 	muted = false, -- silence every party sound at once (minimap right-click)
 	lootWarning = true, -- raid-warning message on screen when the loot method changes
 	minimap = { hide = false, angle = 200 },
+	window = {}, -- where the settings window is (LibFrameBroker fills it)
 	on = { join = true, leave = true, offline = true, online = true, leader = true, loot = true },
 	sound = {
 		join = "IG_PLAYER_INVITE",

@@ -7,6 +7,8 @@
 ## IconTexture: Interface\Icons\Spell_Holy_PrayerOfHealing
 ## X-Curse-Project-ID: 1865300
 
+Libs\LibStub\LibStub.lua
+Libs\LibFrameBroker-1.0\lib.xml
 Core.lua
 SpellSounds.lua
 Sounds.lua
