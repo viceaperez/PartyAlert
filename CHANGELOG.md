@@ -1,5 +1,9 @@
 # PartyAlert
 
+## v1.1
+- Fixed: after the loot raid warning had shown, real raid warnings could fail to appear or play their
+  sound until a `/reload`. The loot warning now has its own text, just below the game's raid warnings.
+
 ## v1.0
 First release, of the addon concept proposed by Darnaris.
 - Plays a sound when your party changes: someone joins or leaves (you joining or the party ending

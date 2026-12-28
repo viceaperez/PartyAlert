@@ -1,6 +1,10 @@
 -- LootWarning: a raid-warning style message in the middle of the screen when the
 -- party's loot method or threshold changes, e.g. "Loot: Group Loot (Uncommon)".
 -- Only shown on your own screen; nothing is sent to chat.
+--
+-- It has its own frame. Putting the text in the game's RaidWarningFrame taints that frame's
+-- message list, and the next real raid warning with a hidden (secret) text then fails with an
+-- error, without its sound, until a /reload.
 
 local _, ns = ...
 
@@ -51,11 +55,53 @@ function LootWarning.Text(method, threshold)
 	return "Loot: " .. LootWarning.MethodName(method) .. " (" .. LootWarning.ThresholdName(threshold) .. ")"
 end
 
+-- Timing of the game's own raid warnings, in seconds.
+local FADE_IN, HOLD, FADE_OUT = 0.2, 10, 3
+
+local frame
+
+-- Only anchored to RaidWarningFrame, so it follows it in Edit Mode; nothing there is called or written.
+local function GetFrame()
+	if frame then return frame end
+	frame = CreateFrame("Frame", nil, UIParent)
+	frame:Hide()
+	frame:SetSize(800, 30)
+	frame:SetFrameStrata("HIGH")
+	if RaidWarningFrame then
+		frame:SetPoint("TOP", RaidWarningFrame, "BOTTOM")
+	else
+		frame:SetPoint("TOP", UIParent, "TOP", 0, -282)
+	end
+	frame.text = frame:CreateFontString(nil, "ARTWORK", "GameFontNormalHuge")
+	frame.text:SetPoint("TOP")
+
+	local fade = frame:CreateAnimationGroup()
+	local fadeIn = fade:CreateAnimation("Alpha")
+	fadeIn:SetOrder(1)
+	fadeIn:SetFromAlpha(0)
+	fadeIn:SetToAlpha(1)
+	fadeIn:SetDuration(FADE_IN)
+	local fadeOut = fade:CreateAnimation("Alpha")
+	fadeOut:SetOrder(2)
+	fadeOut:SetStartDelay(HOLD)
+	fadeOut:SetFromAlpha(1)
+	fadeOut:SetToAlpha(0)
+	fadeOut:SetDuration(FADE_OUT)
+	fade:SetScript("OnFinished", function() frame:Hide() end)
+	frame.fade = fade
+	LootWarning.frame = frame
+	return frame
+end
+
 -- Shows the warning for a party snapshot (ns.Roster.Read). Returns true when shown.
 function LootWarning.Show(snapshot)
 	if not ns.db.lootWarning or not snapshot or snapshot.lootMethod == nil then return false end
-	if not (RaidNotice_AddMessage and RaidWarningFrame) then return false end
+	local f = GetFrame()
 	local color = ChatTypeInfo and ChatTypeInfo.RAID_WARNING or FALLBACK_COLOR
-	RaidNotice_AddMessage(RaidWarningFrame, LootWarning.Text(snapshot.lootMethod, snapshot.lootThreshold), color)
+	f.text:SetText(LootWarning.Text(snapshot.lootMethod, snapshot.lootThreshold))
+	f.text:SetTextColor(color.r, color.g, color.b)
+	f.fade:Stop() -- a second change restarts the time on screen
+	f:Show()
+	f.fade:Play()
 	return true
 end

@@ -106,12 +106,32 @@ function UnitIsConnected(unit) local m = member(unit); return m and m.online end
 function UnitIsGroupLeader(unit) local m = member(unit); return m and m.leader or false end
 C_PartyInfo = { GetLootMethod = function() return G.loot, nil, nil end }
 function GetLootThreshold() return G.threshold end
--- raid warnings: RaidNotice_AddMessage records the text
+-- The game's raid warning frame: an addon that calls or writes to it breaks real raid warnings.
+local touched = {}
+RaidWarningFrame = setmetatable({}, {
+	__index = function(_, k) touched[#touched + 1] = k; return function() end end,
+	__newindex = function(_, k) touched[#touched + 1] = k end,
+})
+function RaidNotice_AddMessage() touched[#touched + 1] = "RaidNotice_AddMessage" end
+RaidWarningUtil = { AddMessage = function() touched[#touched + 1] = "RaidWarningUtil.AddMessage" end }
+-- texts PartyAlert's own warning showed; its fade ends with finishFades()
 local warnings = {}
-RaidWarningFrame = New("RaidWarningFrame")
-function RaidNotice_AddMessage(frame, text, color)
-	assert(frame == RaidWarningFrame and type(color) == "table")
-	warnings[#warnings + 1] = text
+local fades = {}
+function Obj:CreateAnimation() return New() end
+function Obj:CreateAnimationGroup()
+	local g = New(); g.parent = self
+	function g:Stop() self.playing = false end
+	function g:Play()
+		self.playing = true
+		warnings[#warnings + 1] = self.parent.shown and self.parent.text:GetText() or "(hidden)"
+	end
+	fades[#fades + 1] = g
+	return g
+end
+local function finishFades()
+	for _, g in ipairs(fades) do
+		if g.playing then g.playing = false; g.scripts.OnFinished(g) end
+	end
 end
 ChatTypeInfo = { RAID_WARNING = { r = 1, g = 0.28, b = 0 } }
 LOOT_GROUP_LOOT = "Group Loot"
@@ -205,6 +225,22 @@ PartyAlertDB.lootWarning = true
 warnings = {}
 step("GROUP_ROSTER_UPDATE", "PARTY_LEADER_CHANGED")
 check("no loot change: no warning", #warnings, 0)
+
+-- the warning is PartyAlert's own frame, below the game's raid warnings
+local warningFrame = ns.LootWarning.frame
+check("warning anchored below raid warnings", warningFrame.point[2] == RaidWarningFrame and warningFrame.point[3], "BOTTOM")
+check("warning on screen", warningFrame:IsShown(), true)
+finishFades()
+check("warning hides after its fade", warningFrame:IsShown(), false)
+warnings = {}; G.loot = 4
+step("PARTY_LOOT_METHOD_CHANGED")
+check("warning shows again on the next change", warningFrame:IsShown() and #warnings, 1)
+G.loot = 3
+step("PARTY_LOOT_METHOD_CHANGED")
+check("second change replaces the text", warningFrame.text:GetText(), "Loot: Group Loot (|cff0070ddRare|r)")
+check("one frame for every warning", ns.LootWarning.frame == warningFrame and #fades, 1)
+finishFades()
+check("game's raid warning frame never touched", table.concat(touched, ","), "")
 
 -- muted event: nothing plays, debug prints it
 PartyAlertDB.on.leader = false; PartyAlertDB.debug = true; printed = {}

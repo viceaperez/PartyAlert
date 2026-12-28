@@ -26,7 +26,7 @@ A small addon for **WoW: Forever** that plays a sound whenever your party change
 Each change can be switched on or off and given its own sound.
 
 ### Loot raid warning
-When the loot method or threshold changes, the new one also shows in the middle of your screen like a raid warning, e.g. **"Loot: Group Loot (Uncommon)"**, with the threshold in its item-quality color. Only you see it; nothing is sent to chat.
+When the loot method or threshold changes, the new one also shows in the middle of your screen, just below the game's raid warnings, e.g. **"Loot: Group Loot (Uncommon)"**, with the threshold in its item-quality color. Only you see it; nothing is sent to chat.
 
 ### Choosing sounds
 Every row of the settings window has a sound drop-down and a speaker button to hear it. The drop-down has tabs:
